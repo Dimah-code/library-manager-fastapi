@@ -1,11 +1,61 @@
-from fastapi import FastAPI
-
+from fastapi import FastAPI, Path
+from book import Book, BookRequest
 
 app = FastAPI()
 
-BOOKS: list = []
+BOOKS = [
+    Book(1, "Clean code", "Robert C.Martin", "How to write Clean code", 3, 2022),
+    Book(2, "Master Math", "Mather Tougher", "How to solve math", 5, 2011),
+    Book(3, "Clean architure", "Robert C.Martin", "How to write Clean code", 4, 2022),
+    Book(4, "Empty Book", "Emilly", "Hell yea", 1, 2006),
+]
 
 @app.get("/books")
 async def read_all_books():
     return BOOKS
 
+@app.post("/create-book")
+async def create_book(book_request: BookRequest):
+    new_book = Book(**book_request.dict())
+    BOOKS.append(find_book_id(new_book))
+
+@app.get("/books/{book_id}")
+async def read_book(book_id: int = Path(gt=0)):
+    for book in BOOKS:
+        if book.id == book_id:
+            return book
+
+@app.get("/books/")
+async def read_book_by_rating(book_rating: int):
+    books_to_return: list = []
+    for book in BOOKS:
+        if book.rating == book_rating:
+            books_to_return.append(book)
+    return books_to_return
+
+@app.put("/books/update_book")
+async def update_book(book: BookRequest):
+    for i in range(len(BOOKS)):
+        if BOOKS[i].id == book.id:
+            BOOKS[i] = book
+            return book
+    return None
+
+@app.delete("/books/{book_id}")
+async def delete_book(book_id: int = Path(gt=0)):
+    for i in range(len(BOOKS)):
+        if BOOKS[i].id == book_id:
+            BOOKS.pop(i)
+            break
+
+@app.get("/books/publish/")
+async def read_books_by_published_date(published_date: int):
+    books_to_return: list = []
+    for book in BOOKS:
+        if book.published_date == published_date:
+            books_to_return.append(book)
+    return books_to_return
+
+def find_book_id(book: Book):
+    book.id = 1 if len(BOOKS) == 0 else BOOKS[-1].id + 1
+    return book
