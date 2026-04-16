@@ -1,4 +1,4 @@
-from fastapi import FastAPI, Path, Query
+from fastapi import FastAPI, Path, Query, HTTPException
 from book import Book, BookRequest
 
 app = FastAPI()
@@ -10,20 +10,25 @@ BOOKS = [
     Book(4, "Empty Book", "Emilly", "Hell yea", 1, 2006),
 ]
 
+
 @app.get("/books")
 async def read_all_books():
     return BOOKS
+
 
 @app.post("/create-book")
 async def create_book(book_request: BookRequest):
     new_book = Book(**book_request.dict())
     BOOKS.append(find_book_id(new_book))
 
+
 @app.get("/books/{book_id}")
 async def read_book(book_id: int = Path(gt=0)):
     for book in BOOKS:
         if book.id == book_id:
             return book
+    raise HTTPException(404, "This book doesn't exists!")
+
 
 @app.get("/books/")
 async def read_book_by_rating(book_rating: int = Query(gt=0, lt=6)):
@@ -33,20 +38,30 @@ async def read_book_by_rating(book_rating: int = Query(gt=0, lt=6)):
             books_to_return.append(book)
     return books_to_return
 
+
 @app.put("/books/update_book")
 async def update_book(book: BookRequest):
+    book_changed = False
     for i in range(len(BOOKS)):
         if BOOKS[i].id == book.id:
             BOOKS[i] = book
-            return book
-    return None
+            book_changed = True
+    if not book_changed:
+        raise HTTPException(404, "This book doesn't exists!")
+
 
 @app.delete("/books/{book_id}")
 async def delete_book(book_id: int = Path(gt=0)):
+    is_book_deleted = False
     for i in range(len(BOOKS)):
         if BOOKS[i].id == book_id:
             BOOKS.pop(i)
+            is_book_deleted = True
             break
+
+    if not is_book_deleted:
+        raise HTTPException(404, "This book doesn't exists!")
+
 
 @app.get("/books/publish/")
 async def read_books_by_published_date(published_date: int = Query(gt=1999, lt=2031)):
@@ -55,6 +70,7 @@ async def read_books_by_published_date(published_date: int = Query(gt=1999, lt=2
         if book.published_date == published_date:
             books_to_return.append(book)
     return books_to_return
+
 
 def find_book_id(book: Book):
     book.id = 1 if len(BOOKS) == 0 else BOOKS[-1].id + 1
