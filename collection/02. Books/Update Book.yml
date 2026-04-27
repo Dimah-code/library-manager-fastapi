@@ -1,0 +1,25 @@
+info:
+  name: Update Book
+  type: http
+  seq: 2
+
+http:
+  method: PUT
+  url: "{{base_url}}/books/1"
+  body:
+    type: json
+    data: |-
+      {
+        "title": "Hello",
+        "author": "Mina",
+        "description": "SFJLJF",
+        "rating": 4,
+        "published_date": 2000
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

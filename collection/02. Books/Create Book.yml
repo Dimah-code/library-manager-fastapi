@@ -1,0 +1,25 @@
+info:
+  name: Create Book
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{base_url}}/books"
+  body:
+    type: json
+    data: |-
+      {
+        "title": "Book One",
+        "author": "Author 1",
+        "description": "DEDE",
+        "rating": 1,
+        "published_date": 2012
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

@@ -2,7 +2,9 @@ from pydantic import BaseModel, Field
 from typing import Optional
 
 from sqlalchemy import Column, String, Integer
+
 from database import Base
+
 
 class Book(Base):
     __tablename__ = "books"
@@ -24,7 +26,7 @@ class BookRequest(BaseModel):
     rating: int = Field(gt=0, lt=6)
     published_date: int = Field(gt=1999, lt=2031)
 
-    class Config: 
+    class Config:
         schema_extra = {
             "example": {
                 "title": "A new book",
@@ -45,4 +47,4 @@ class BookResponse(BaseModel):
     published_date: int
 
     class Config:
-        from_attributes = True  # For Pydantic v2
+        from_attributes = True
