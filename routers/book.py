@@ -7,8 +7,8 @@ from starlette import status
 from models.book import BookRequest, BookResponse, Book
 from database import session_local
 
-
 router = APIRouter()
+
 
 def get_db():
     sqlite_db = session_local()
@@ -17,6 +17,7 @@ def get_db():
     finally:
         sqlite_db.close()
 
+
 sqlite_db_dependency = Annotated[Session, Depends(get_db)]
 
 
@@ -24,6 +25,7 @@ sqlite_db_dependency = Annotated[Session, Depends(get_db)]
 async def read_all_books(db: sqlite_db_dependency):
     books = db.query(Book).all()
     return books
+
 
 @router.post("/books", response_model=BookResponse, status_code=status.HTTP_201_CREATED)
 async def create_book(db: sqlite_db_dependency, book_request: BookRequest):
@@ -36,7 +38,9 @@ async def create_book(db: sqlite_db_dependency, book_request: BookRequest):
     return book_model
 
 
-@router.get("/books/{book_id}", response_model=BookResponse, status_code=status.HTTP_200_OK)
+@router.get(
+    "/books/{book_id}", response_model=BookResponse, status_code=status.HTTP_200_OK
+)
 async def read_book(db: sqlite_db_dependency, book_id: int = Path(gt=0)):
     book = db.query(Book).filter(Book.id == book_id).first()
 
@@ -44,8 +48,11 @@ async def read_book(db: sqlite_db_dependency, book_id: int = Path(gt=0)):
         raise HTTPException(404, "This book doesn't exists!")
     return book
 
+
 @router.put("/books/{book_id}", status_code=status.HTTP_200_OK)
-async def update_book(db: sqlite_db_dependency, book_request: BookRequest, book_id: int = Path(gt=0)):
+async def update_book(
+    db: sqlite_db_dependency, book_request: BookRequest, book_id: int = Path(gt=0)
+):
     book = db.query(Book).filter(Book.id == book_id).first()
     if book is None:
         raise HTTPException(404, "This book doesn't exists!")
