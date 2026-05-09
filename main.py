@@ -1,8 +1,7 @@
 from fastapi import FastAPI
 
-from routers import auth, book
 from database import Base, engine
-
+from routers import auth, book
 
 Base.metadata.create_all(bind=engine)
 

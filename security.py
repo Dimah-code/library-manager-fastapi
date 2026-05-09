@@ -1,5 +1,6 @@
-from models.user import User
 from passlib.context import CryptContext
+
+from models.user import User
 
 
 def authenticate_user(username: str, password: str, db):
@@ -10,4 +11,5 @@ def authenticate_user(username: str, password: str, db):
         return False
     return True
 
-bcrypt_context = CryptContext(schemes=["bcrypt"], deprecated='auto')
+
+bcrypt_context = CryptContext(schemes=["bcrypt"], deprecated="auto")

@@ -1,7 +1,7 @@
-from pydantic import BaseModel, Field
 from typing import Optional
 
-from sqlalchemy import Column, String, Integer
+from pydantic import BaseModel, Field
+from sqlalchemy import Column, Integer, String
 
 from database import Base
 
@@ -16,9 +16,11 @@ class Book(Base):
     rating = Column(Integer)
     published_date = Column(Integer)
 
+
 class BookRequest(BaseModel):
     id: Optional[int] = Field(
-        description="For creating book doesn't need to add id field", default=None
+        description="For creating book doesn't need to add id field",
+        default=None,
     )
     title: str = Field(min_length=3)
     author: str = Field(min_length=1)

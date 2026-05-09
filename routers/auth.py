@@ -27,7 +27,8 @@ async def create_user(db: sqlite_db_dependency, request: UserRequest):
 
 @router.post("/token")
 async def login_to_get_access_token(
-    form_data: Annotated[OAuth2PasswordRequestForm, Depends()], db: sqlite_db_dependency
+    form_data: Annotated[OAuth2PasswordRequestForm, Depends()],
+    db: sqlite_db_dependency,
 ):
     user = authenticate_user(form_data.username, form_data.password, db)
 

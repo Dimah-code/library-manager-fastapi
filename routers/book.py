@@ -1,11 +1,11 @@
 from typing import Annotated
 
-from fastapi import Path, HTTPException, Depends, APIRouter
+from fastapi import APIRouter, Depends, HTTPException, Path
 from sqlalchemy.orm import Session
 from starlette import status
 
-from models.book import BookRequest, BookResponse, Book
 from database import session_local
+from models.book import Book, BookRequest, BookResponse
 
 router = APIRouter()
 
@@ -21,13 +21,17 @@ def get_db():
 sqlite_db_dependency = Annotated[Session, Depends(get_db)]
 
 
-@router.get("/books", response_model=list[BookResponse], status_code=status.HTTP_200_OK)
+@router.get(
+    "/books", response_model=list[BookResponse], status_code=status.HTTP_200_OK
+)
 async def read_all_books(db: sqlite_db_dependency):
     books = db.query(Book).all()
     return books
 
 
-@router.post("/books", response_model=BookResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/books", response_model=BookResponse, status_code=status.HTTP_201_CREATED
+)
 async def create_book(db: sqlite_db_dependency, book_request: BookRequest):
     book_model = Book(**book_request.model_dump())
 
@@ -39,7 +43,9 @@ async def create_book(db: sqlite_db_dependency, book_request: BookRequest):
 
 
 @router.get(
-    "/books/{book_id}", response_model=BookResponse, status_code=status.HTTP_200_OK
+    "/books/{book_id}",
+    response_model=BookResponse,
+    status_code=status.HTTP_200_OK,
 )
 async def read_book(db: sqlite_db_dependency, book_id: int = Path(gt=0)):
     book = db.query(Book).filter(Book.id == book_id).first()
@@ -51,7 +57,9 @@ async def read_book(db: sqlite_db_dependency, book_id: int = Path(gt=0)):
 
 @router.put("/books/{book_id}", status_code=status.HTTP_200_OK)
 async def update_book(
-    db: sqlite_db_dependency, book_request: BookRequest, book_id: int = Path(gt=0)
+    db: sqlite_db_dependency,
+    book_request: BookRequest,
+    book_id: int = Path(gt=0),
 ):
     book = db.query(Book).filter(Book.id == book_id).first()
     if book is None:
