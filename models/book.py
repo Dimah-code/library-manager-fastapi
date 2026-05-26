@@ -1,7 +1,7 @@
 from typing import Optional
 
 from pydantic import BaseModel, Field
-from sqlalchemy import Column, Integer, String
+from sqlalchemy import Column, ForeignKey, Integer, String
 
 from database import Base
 
@@ -15,6 +15,7 @@ class Book(Base):
     description = Column(String)
     rating = Column(Integer)
     published_date = Column(Integer)
+    owner_id = Column(Integer, ForeignKey("users.id"))
 
 
 class BookRequest(BaseModel):
@@ -47,6 +48,8 @@ class BookResponse(BaseModel):
     description: str
     rating: int
     published_date: int
+    role: str
+    owner_id: int
 
     class Config:
         from_attributes = True

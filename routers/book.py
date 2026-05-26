@@ -1,39 +1,27 @@
-from typing import Annotated
-
-from fastapi import APIRouter, Depends, HTTPException, Path
-from sqlalchemy.orm import Session
+from fastapi import APIRouter, HTTPException, Path
 from starlette import status
 
-from database import session_local
+from dependencies import db_dependency, user_dependency
 from models.book import Book, BookRequest, BookResponse
 
-router = APIRouter()
-
-
-def get_db():
-    sqlite_db = session_local()
-    try:
-        yield sqlite_db
-    finally:
-        sqlite_db.close()
-
-
-sqlite_db_dependency = Annotated[Session, Depends(get_db)]
+router = APIRouter(prefix="/books", tags=["Books"])
 
 
 @router.get(
-    "/books", response_model=list[BookResponse], status_code=status.HTTP_200_OK
+    "/", response_model=list[BookResponse], status_code=status.HTTP_200_OK
 )
-async def read_all_books(db: sqlite_db_dependency):
-    books = db.query(Book).all()
+async def read_all_books(user: user_dependency, db: db_dependency):
+    books = db.query(Book).filter(Book.owner_id == user.get("id")).all()
     return books
 
 
 @router.post(
-    "/books", response_model=BookResponse, status_code=status.HTTP_201_CREATED
+    "/", response_model=BookResponse, status_code=status.HTTP_201_CREATED
 )
-async def create_book(db: sqlite_db_dependency, book_request: BookRequest):
-    book_model = Book(**book_request.model_dump())
+async def create_book(
+    user: user_dependency, db: db_dependency, book_request: BookRequest
+):
+    book_model = Book(**book_request.model_dump(), owner_id=user.get("id"))
 
     db.add(book_model)
     db.commit()
@@ -47,7 +35,9 @@ async def create_book(db: sqlite_db_dependency, book_request: BookRequest):
     response_model=BookResponse,
     status_code=status.HTTP_200_OK,
 )
-async def read_book(db: sqlite_db_dependency, book_id: int = Path(gt=0)):
+async def read_book(
+    user: user_dependency, db: db_dependency, book_id: int = Path(gt=0)
+):
     book = db.query(Book).filter(Book.id == book_id).first()
 
     if book is None:
@@ -57,7 +47,8 @@ async def read_book(db: sqlite_db_dependency, book_id: int = Path(gt=0)):
 
 @router.put("/books/{book_id}", status_code=status.HTTP_200_OK)
 async def update_book(
-    db: sqlite_db_dependency,
+    user: user_dependency,
+    db: db_dependency,
     book_request: BookRequest,
     book_id: int = Path(gt=0),
 ):
@@ -78,7 +69,9 @@ async def update_book(
 
 
 @router.delete("/books/{book_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_book(db: sqlite_db_dependency, book_id: int = Path(gt=0)):
+async def delete_book(
+    user: user_dependency, db: db_dependency, book_id: int = Path(gt=0)
+):
     result = db.query(Book).filter(Book.id == book_id).delete()
 
     if result == 0:

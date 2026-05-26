@@ -6,7 +6,9 @@ info:
 http:
   method: GET
   url: "{{base_url}}/books"
-  auth: inherit
+  auth:
+    type: bearer
+    token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJoYW1pZCIsImlkIjoxLCJleHAiOjE3Nzg2NTkyNjF9.T3YtWajmPvfzYhmi0O8Zo2RwquCFMItBzBWPHXuwtUw
 
 settings:
   encodeUrl: true

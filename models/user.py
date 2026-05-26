@@ -17,6 +17,7 @@ class User(Base):
     hashed_password = Column(String)
 
     is_active = Column(Boolean, default=True)
+    role = Column(String)
 
 
 class UserRequest(BaseModel):
@@ -25,3 +26,9 @@ class UserRequest(BaseModel):
     first_name: str
     last_name: str
     password: str
+    role: str
+
+
+class Token(BaseModel):
+    access_token: str
+    token_type: str
