@@ -1,6 +1,6 @@
 # Library Manager
 
-A Library Manager that helps you manage your books, share, upload books with your friends.
+A Library Manager that helps you manage your books, upload and share books with your friends.
 
 ## Table of Contents
 
@@ -69,11 +69,11 @@ Once the application is running, open your browser and go to [http://127.0.0.1:8
 
 ## Contributing <a id="contributing"></a>
 
-Contributions are welcome. See [CONTRIBUTING.md](/docs/CONTRIBUTING.md) for more information.
+Contributions are welcome. See [CONTRIBUTING](/docs/CONTRIBUTING.md) for more information.
 
 ## Show Your Support <a id="show-your-support"></a>
 
-If you find this project useful, please consider supporting it.
+If you find this project useful, please give it a star
 
 ## License <a id="license"></a>
 

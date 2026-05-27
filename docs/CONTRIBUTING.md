@@ -69,7 +69,7 @@ Keep an open mind! Improving documentation, bug triaging, or writing tutorials a
 >
 > If the answer to either of those two questions are "yes", then you're probably dealing with a security issue. Note that even if you answer "no" to both questions, you may still be dealing with a security issue, so if you're unsure, just email us at geekmanesh@gmail.com.
 
-### Tell your contributors how to file a bug report.
+### How to file a bug report.
 
 > When filing an issue, make sure to answer these five questions:
 >
@@ -99,6 +99,10 @@ Keep an open mind! Improving documentation, bug triaging, or writing tutorials a
 ### Commit message conventions.
 
 > You should use git conventions like, feat, fix, chore, docs
+>
 >"feat: add this feature"
+>
 >"fix: fix this feature"
+>
 >"docs: fix a typo in README"
+>
